@@ -58,7 +58,7 @@ a{color:var(--lo)}
   <div id="lives"><b id="hLives">♥♥♥</b><span>lives</span></div>
 </div>
 
-<div id="target" hidden><span>Sing</span><strong id="tWord" style="display:block;font-size:26px;color:#ffd166;line-height:1.1"></strong><b id="tNote">–</b><em id="tVow" hidden></em><i id="tDir">&nbsp;</i></div>
+<div id="target" hidden><span>Sing</span><strong id="tWord" style="display:block;font-size:26px;color:#ffd166;line-height:1.1"></strong><b id="tNote">–</b><em id="tVow" hidden></em><i id="tDir">&nbsp;</i><small id="tLast" style="display:block;font-size:12px;color:#c9a9a6;font-style:normal;margin-top:2px"></small></div>
 <div class="over" id="start">
   <div class="card">
     <h1>Pitch Glider</h1>
@@ -69,16 +69,19 @@ a{color:var(--lo)}
     <div id="songCard" hidden style="margin-bottom:6px"><button id="songListen" style="width:100%">▶ Listen to the song first</button><p id="songNow" style="text-align:center;font-size:22px;font-weight:800;color:#ffd166;min-height:1.4em;margin:6px 0 0"></p></div>
     <button class="go" id="goBtn">Start singing</button>
     <button id="setBtn" style="width:100%;margin-top:8px" aria-expanded="false">Settings</button>
+    <button id="myNotesBtn" style="width:100%;margin-top:8px">My notes: how close and steady I am</button>
+    <div id="allNotes" hidden style="margin-top:8px;text-align:left"></div>
     <a href="walk.html" style="display:block;margin-top:8px;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--line);background:#33141f;color:var(--ink);text-decoration:none;font-weight:600">Walking game: sound only, no screen</a>
     <div id="settings" hidden>
     <div class="row">
       <select id="range" aria-label="Voice range"><option value="45">Lower voice</option><option value="52" selected>Middle voice</option><option value="57">Higher voice</option></select>
+      <select id="span" aria-label="How many notes"><option value="14" selected>Notes: about 1 octave</option><option value="19">Notes: 1½ octaves (wider)</option><option value="24">Notes: 2 octaves (widest)</option></select>
       <select id="diff" aria-label="Difficulty"><option value="0" selected>Beginner (very slow)</option><option value="1">Easy</option><option value="2">Normal</option><option value="3">Hard</option></select>
     </div>
     <div class="row">
       <select id="key" aria-label="Scale key"><option value="0">Do (C)</option><option value="2">Re (D)</option><option value="4">Mi (E)</option><option value="5">Fa (F)</option><option value="7">Sol (G)</option><option value="9">La (A)</option><option value="11">Si (B)</option><option value="1">Do# (C#)</option><option value="3">Re# (D#)</option><option value="6">Fa# (F#)</option><option value="8">Sol# (G#)</option><option value="10">La# (A#)</option></select>
       <select id="scale" aria-label="Scale type"><option value="0,2,4,5,7,9,11">Major</option><option value="0,2,3,5,7,8,10">Minor</option><option value="0,2,4,7,9">Pentatonic major</option><option value="0,3,5,7,10">Pentatonic minor</option><option value="0,4,7">Major chord only (Do-Mi-Sol)</option><option value="0,1,2,3,4,5,6,7,8,9,10,11">All notes (chromatic)</option></select>
-      <select id="order" aria-label="Note order"><option value="up">Up and down the scale</option><option value="rand">Random notes</option><option value="near">Random, small steps</option><optgroup label="My songs (on this phone)" id="myGroup"></optgroup><optgroup label="Songs"><option value="song:yonatan">Song: Yonatan HaKatan</option><option value="song:hevenu">Song: Hevenu Shalom Aleichem</option><option value="song:sevivon">Song: Sevivon Sov Sov Sov</option><option value="song:yemei">Song: Yemei HaHanukkah</option><option value="song:hanukkah">Song: Hanukkah Hanukkah</option></optgroup></select>
+      <select id="order" aria-label="Note order"><option value="up">Up and down the scale</option><option value="rand">Random notes</option><option value="near">Random, small steps</option><option value="weak">Practice my weakest notes</option><optgroup label="My songs (on this phone)" id="myGroup"></optgroup><optgroup label="Songs"><option value="song:yonatan">Song: Yonatan HaKatan</option><option value="song:hevenu">Song: Hevenu Shalom Aleichem</option><option value="song:sevivon">Song: Sevivon Sov Sov Sov</option><option value="song:yemei">Song: Yemei HaHanukkah</option><option value="song:hanukkah">Song: Hanukkah Hanukkah</option></optgroup></select>
     </div>
     <div class="row"><select id="guide" aria-label="Guide note"><option value="hold" selected>Keep playing the note until I pass the gate</option><option value="hint">Play each note once, briefly</option><option value="off">No guide note</option></select></div>
     <div class="row"><select id="vmode" aria-label="Vowels"><option value="off">Vowels: off</option><option value="show" selected>Vowels: show the vowel I sing</option><option value="gates">Vowels: gates ask for a vowel too</option></select>
@@ -136,7 +139,9 @@ a{color:var(--lo)}
       <span>Longest hold</span><b id="eHold">0</b>
       <span>Distance</span><b id="eDist">0</b>
     </div>
+    <div id="eNotes" style="text-align:left;margin:10px 0"></div>
     <button class="go" id="againBtn">Play again</button>
+    <button id="weakBtn" style="width:100%;margin-top:8px">Practice my weakest notes</button>
     <div class="row"><button id="menuBtn">Change settings</button><a href="./" style="align-self:center">All games</a></div>
   </div>
 </div>
@@ -145,7 +150,7 @@ a{color:var(--lo)}
 {
 const $=id=>document.getElementById(id);
 const SOL=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
-const ABC=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];const abc=m=>ABC[((Math.round(m)%12)+12)%12];const both=m=>sol(m)+' '+abc(m);
+const ABC=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];const abc=m=>ABC[((Math.round(m)%12)+12)%12]+(Math.floor(Math.round(m)/12)-1);const both=m=>sol(m)+' '+abc(m);
 const sol=m=>SOL[((Math.round(m)%12)+12)%12];
 const f2m=f=>69+12*Math.log2(f/440),m2f=m=>440*2**((m-69)/12);
 function yin(buf,sr,thr){
@@ -332,9 +337,33 @@ function melTone(m,at,dur,vol){ // one note of the song, scheduled exactly on th
   o.start(at);o2.start(at);o.stop(at+dur+0.02);o2.stop(at+dur+0.02);(S.melo=S.melo||[]).push(o,o2);
 }
 function stopMel(){if(S&&S.melo){for(const o of S.melo){try{o.stop()}catch(e){}}S.melo=[];for(const o of S.obs)if(o.sch&&ctx&&S.c0!=null&&S.c0+(o.x-PX()-14)/S.speed>ctx.currentTime)o.sch=0}}
+// ---------- per-note scores: how close and how steady, kept on this phone ----------
+function loadNS(){try{return JSON.parse(localStorage.getItem('pitchglider:notestats')||'{}')}catch(e){return {}}}
+function recordGate(o){
+  if(!o.dev||o.dev.length<8)return; // under ~0.15 s of singing in the gate: not enough to judge
+  const d=o.dev.slice(Math.floor(o.dev.length*0.15)); // skip the first moment while you slide in
+  const mean=d.reduce((a,b)=>a+b,0)/d.length,close=d.reduce((a,b)=>a+Math.abs(b),0)/d.length,sd=Math.sqrt(d.reduce((a,b)=>a+(b-mean)**2,0)/d.length);
+  const k=Math.round(o.note);(S.ns[k]=S.ns[k]||[]).push({c:close,s:sd,m:mean});$('tLast').textContent='Last: '+abc(o.note)+' · '+Math.round(close)+'¢ off · steady ±'+Math.round(sd)+'¢';
+  const all=loadNS();(all[k]=all[k]||[]).push([Math.round(close),Math.round(sd),Math.round(mean)]);if(all[k].length>12)all[k].shift();
+  try{localStorage.setItem('pitchglider:notestats',JSON.stringify(all))}catch(e){}
+}
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function weakScore(k,all){const r=all[k];return r&&r.length?avg(r.map(x=>x[0]))+avg(r.map(x=>x[1])):60}
+function pickWeak(prev){const all=loadNS(),pool=S.notes.filter(m=>m!==prev),w=pool.map(m=>Math.pow(weakScore(m,all),1.5));let t=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<pool.length;i++){t-=w[i];if(t<=0)return pool[i]}return pool[pool.length-1]}
+const grade=c=>c<=15?['#ffd166','excellent']:c<=30?['#34d6a6','good']:c<=50?['#ffd166aa','OK']:['#ff8a4c','needs work'];
+function nsTable(rows){ // rows: [note, close, steady, mean, count]
+  if(!rows.length)return '<p style="font-size:14px">No notes measured yet. Fly through some gates while singing.</p>';
+  return '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px"><tr style="color:#c9a9a6;text-align:left"><th>Note</th><th>How close</th><th>How steady</th><th>Tends to be</th></tr>'+
+    rows.map(([m,c,sd,mean,n])=>{const [gc,gt]=grade(c),[sc,st]=grade(sd);
+      return `<tr style="border-top:1px solid #4a2230"><td style="padding:4px 0"><b>${both(m)}</b> <small style="color:#c9a9a6">×${n}</small></td><td style="color:${gc}">${Math.round(c)}¢ <small>${gt}</small></td><td style="color:${sc}">±${Math.round(sd)}¢ <small>${st}</small></td><td>${Math.abs(mean)<10?'on pitch':mean>0?'high +'+Math.round(mean)+'¢':'low '+Math.round(mean)+'¢'}</td></tr>`}).join('')+'</table>'+
+    '<p style="font-size:12px;color:#c9a9a6;margin:6px 0 0">¢ = cents (100 = one semitone). How close: average distance from the note. How steady: how much your voice wobbles while holding it. Lower is better for both.</p>';
+}
+function roundRows(){return Object.entries(S.ns).map(([k,a])=>[+k,avg(a.map(x=>x.c)),avg(a.map(x=>x.s)),avg(a.map(x=>x.m)),a.length]).sort((a,b)=>(b[1]+b[2])-(a[1]+a[2]))}
+function allRows(){const all=loadNS();return Object.entries(all).filter(([k,a])=>a.length).map(([k,a])=>[+k,avg(a.map(x=>x[0])),avg(a.map(x=>x[1])),avg(a.map(x=>x[2])),a.length]).sort((a,b)=>(b[1]+b[2])-(a[1]+a[2]))}
 function newGame(){
-  const base=+$('range').value;KEY=+$('key').value;let root=base+((KEY-base)%12+12)%12;if(root>base+5)root-=12;lo=root-2;hi=root+14;
-  const ear=$('gmode').value==='ear',L=Object.assign({},LV[+$('diff').value]);if(ear){L.lead+=2.5;L.space+=1.5}S={ear,L,t:0,dist:0,speed:L.v0,y:GROUND(),vy:0,pitch:null,obs:[],nextX:PX()+L.v0*4,lives:L.lives,inv:0,score:0,gates:0,onSec:0,hold:0,holdBest:0,shake:0,parts:[],base,gap:L.gap,perf:Math.max(0.2,Math.min(0.5,L.gap*0.22)),perfects:0};
+  const base=+$('range').value;KEY=+$('key').value;let root=base+((KEY-base)%12+12)%12;if(root>base+5)root-=12;const ex=(+$('span').value||14)-14;lo=root-2-Math.floor(ex/2);hi=root+14+Math.ceil(ex/2);
+  const ear=$('gmode').value==='ear',L=Object.assign({},LV[+$('diff').value]);if(ear){L.lead+=2.5;L.space+=1.5}$('tLast').textContent='';S={ns:{},ear,L,t:0,dist:0,speed:L.v0,y:GROUND(),vy:0,pitch:null,obs:[],nextX:PX()+L.v0*4,lives:L.lives,inv:0,score:0,gates:0,onSec:0,hold:0,holdBest:0,shake:0,parts:[],base,gap:L.gap,perf:Math.max(0.2,Math.min(0.5,L.gap*0.22)),perfects:0};
   SC=$('scale').value.split(',').map(Number);KEY=+$('key').value;S.order=$('order').value;S.idx=0;S.dir=1;
   S.notes=[];for(let m=lo+1;m<=hi-1;m++)if(inScale(m))S.notes.push(m);
   if(S.order.startsWith('song:')){ // follow a song: one gate per note, steady speed, notes moved into your voice range
@@ -359,6 +388,7 @@ function spawnUntil(){
     const secs=Math.random()<0.35?0.5:0.6+Math.random()*(maxLen-0.6); // short gates and long tunnels
     let note;const prev=S.obs.length?S.obs[S.obs.length-1].note:null;
     if(S.order==='up'){note=S.run[S.idx];if(S.idx+S.dir<0||S.idx+S.dir>=S.run.length)S.dir*=-1;S.idx+=S.dir}
+    else if(S.order==='weak'){note=pickWeak(prev)}
     else{const pool=S.order==='near'&&prev!=null?S.notes.filter(m=>Math.abs(m-prev)<=4&&m!==prev):S.notes;
       do{note=pool[Math.floor(Math.random()*pool.length)]}while(note===prev&&pool.length>1)}
     const len=secs*S.speed;
@@ -398,9 +428,9 @@ function step(dt){
     const gh=Math.max(r+10,S.gap*(GROUND()-TOP())/(hi-lo)),gy=S.ear?Y((lo+hi)/2):Y(o.note);
     if(px+r>o.x&&px-r<o.x+o.len){
       if(S.y-r<gy-gh||S.y+r>gy+gh){if(S.inv<=0&&!o.hit){o.hit=true;if(!S.practice)S.lives--;S.inv=1.4;S.shake=0.4;S.hold=0;if(S.lives<=0)return end()}}
-      else if(S.pitch!=null){inside=true;o.inF=(o.inF||0)+dt;const pf=Math.abs(S.pitch-o.note)<S.perf&&(!o.vowel||S.vowel===o.vowel);if(pf){o.perfF=(o.perfF||0)+dt;perfNow=true}}
+      else if(S.pitch!=null){inside=true;o.inF=(o.inF||0)+dt;if(!S.song)(o.dev=o.dev||[]).push((S.pitch-o.note)*100);const pf=Math.abs(S.pitch-o.note)<S.perf&&(!o.vowel||S.vowel===o.vowel);if(pf){o.perfF=(o.perfF||0)+dt;perfNow=true}}
     }
-    if(!o.passed&&px-r>o.x+o.len){o.passed=true;if(o.last)setTimeout(()=>{if(running)end()},1200);if(!o.hit){S.gates++;S.score+=50+Math.round(o.len/S.speed*40);const need=o.len/S.speed;
+    if(!o.passed&&px-r>o.x+o.len){o.passed=true;recordGate(o);if(o.last)setTimeout(()=>{if(running)end()},1200);if(!o.hit){S.gates++;S.score+=50+Math.round(o.len/S.speed*40);const need=o.len/S.speed;
       if((o.perfF||0)>=Math.max(0.3,need*0.7)){S.perfects++;S.score+=200;fanfare();burst(PX(),S.y,'255,209,102',40);bigPop('Perfect gate!','+200 · '+S.perfects+(S.perfects>1?' perfect gates':' perfect gate'))}else{ding();burst(PX(),S.y)}}}
   }
   if(perfNow){S.score+=dt*30;S.sparkT=(S.sparkT||0)-dt;if(S.sparkT<=0){S.sparkT=0.05;S.parts.push({x:PX()-10,y:S.y+(Math.random()-0.5)*16,vx:-120-Math.random()*60,vy:(Math.random()-0.5)*60,life:0.5,c:'255,209,102'})}}
@@ -472,7 +502,7 @@ function loop(ts){
 function end(){
   running=false;guide(null);stopMel();$('pauseBtn').hidden=true;$('hud').hidden=true;$('target').hidden=true;
   const sc=Math.round(S.score);try{best=+localStorage.getItem('pitchglider:best')||0;if(sc>best){localStorage.setItem('pitchglider:best',sc);best=sc;$('eBest').textContent='New high score!'}else $('eBest').textContent='High score: '+best.toLocaleString()}catch(e){$('eBest').textContent=' '}
-  $('eScore').textContent=sc.toLocaleString();$('eGates').textContent=S.gates;$('ePerf').textContent=S.perfects;$('eSec').textContent=S.onSec.toFixed(1)+' s';$('eHold').textContent=S.holdBest.toFixed(1)+' s';$('eDist').textContent=Math.round(S.dist/100)+' m';
+  $('eNotes').innerHTML=S.song?'':'<b>Your notes this round (weakest first)</b>'+nsTable(roundRows());$('weakBtn').hidden=!!S.song;$('eScore').textContent=sc.toLocaleString();$('eGates').textContent=S.gates;$('ePerf').textContent=S.perfects;$('eSec').textContent=S.onSec.toFixed(1)+' s';$('eHold').textContent=S.holdBest.toFixed(1)+' s';$('eDist').textContent=Math.round(S.dist/100)+' m';
   $('end').hidden=false;
 }
 async function go(){stopSong();
@@ -482,7 +512,7 @@ async function go(){stopSong();
 }
 $('listen').onclick=()=>{ctx=ctx||new AudioContext();ctx.resume();const k=+$('key').value,sc=$('scale').value.split(',').map(Number),b=+$('range').value;
   let root=b+((k-b)%12+12)%12;if(root>b+5)root-=12;const ns=[...sc.map(x=>root+x),root+12];[...ns,...ns.slice(0,-1).reverse()].forEach((m,i)=>setTimeout(()=>tone(m,0.45),i*480))};
-const SET=['gmode','range','diff','key','scale','order','guide','vmode','songLives'];
+const SET=['gmode','range','span','diff','key','scale','order','guide','vmode','songLives'];
 try{const sv=JSON.parse(localStorage.getItem('pitchglider:set')||'{}');window.__savedOrder=sv.order;for(const k of SET)if(sv[k]!=null&&[...$(k).options].some(o=>o.value===sv[k]))$(k).value=sv[k];if(sv.fold!=null)$('fold').checked=sv.fold}catch(e){}
 {const qm=new URLSearchParams(location.search).get('mode');if(qm==='ear'||qm==='classic')$('gmode').value=qm}
 function summary(){const t=id=>$(id).selectedOptions[0].text;$('sumLine').textContent=`${$('gmode').value==='ear'?'By ear · ':''}${t('diff')} · ${t('range')} · ${songOn()?t('order'):t('key').split(' ')[0]+' '+t('scale').toLowerCase()+' · '+t('order').toLowerCase()}`;
@@ -536,6 +566,9 @@ $('quitBtn').onclick=()=>{$('pause').hidden=true;end()};
 $('pSetBtn').onclick=()=>{$('pause').hidden=true;$('hud').hidden=true;$('target').hidden=true;$('start').hidden=false;$('goBtn').textContent='Start new game';showSettings(true)};
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key===' '){if(running)pause();else if(!$('pause').hidden)resume()}});
 $('goBtn').onclick=go;$('againBtn').onclick=go;
+$('weakBtn').onclick=()=>{$('order').value='weak';$('order').dispatchEvent(new Event('change'));go()};
+$('myNotesBtn').onclick=()=>{const h=$('allNotes').hidden;$('allNotes').hidden=!h;if(h)$('allNotes').innerHTML='<b>Your notes (last 12 tries of each, weakest first)</b>'+nsTable(allRows())+'<div class="row" style="margin-top:8px"><button id="weakBtn2">Practice my weakest notes</button><button id="nsClear">Reset</button></div>';
+  const w2=$('weakBtn2');if(w2)w2.onclick=()=>$('weakBtn').onclick();const cl=$('nsClear');if(cl)cl.onclick=()=>{if(confirm('Clear all your note scores?')){localStorage.removeItem('pitchglider:notestats');$('myNotesBtn').onclick();$('myNotesBtn').onclick()}}};
 $('menuBtn').onclick=()=>{$('end').hidden=true;$('start').hidden=false;showSettings(true)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause()});
 requestAnimationFrame(loop);
