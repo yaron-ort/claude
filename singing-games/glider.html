@@ -68,6 +68,7 @@ a{color:var(--lo)}
     <button id="micOn" style="width:100%;margin-bottom:4px">Turn on mic</button>
     <div id="songCard" hidden style="margin-bottom:6px"><button id="songListen" style="width:100%">▶ Listen to the song first</button><p id="songNow" style="text-align:center;font-size:22px;font-weight:800;color:#ffd166;min-height:1.4em;margin:6px 0 0"></p></div>
     <button class="go" id="goBtn">Start singing</button>
+    <button id="kanBtn" style="width:100%;margin-top:8px">Exercise: Kan BeOrt #1 (C3 E3 G3)</button>
     <button id="setBtn" style="width:100%;margin-top:8px" aria-expanded="false">Settings</button>
     <button id="myNotesBtn" style="width:100%;margin-top:8px">My notes: how close and steady I am</button>
     <div id="allNotes" hidden style="margin-top:8px;text-align:left"></div>
@@ -574,6 +575,8 @@ $('quitBtn').onclick=()=>{$('pause').hidden=true;end()};
 $('pSetBtn').onclick=()=>{$('pause').hidden=true;$('hud').hidden=true;$('target').hidden=true;$('start').hidden=false;$('goBtn').textContent='Start new game';showSettings(true)};
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key===' '){if(running)pause();else if(!$('pause').hidden)resume()}});
 $('goBtn').onclick=go;$('againBtn').onclick=go;
+$('kanBtn').onclick=()=>{$('order').value='song:kanbeort1';$('order').dispatchEvent(new Event('change'));summary()};
+{const qs=new URLSearchParams(location.search).get('song');if(qs&&[...$('order').options].some(o=>o.value==='song:'+qs)){$('order').value='song:'+qs;$('order').dispatchEvent(new Event('change'));summary()}}
 $('weakBtn').onclick=()=>{$('order').value='weak';$('order').dispatchEvent(new Event('change'));go()};
 $('myNotesBtn').onclick=()=>{const h=$('allNotes').hidden;$('allNotes').hidden=!h;if(h)$('allNotes').innerHTML='<b>Your notes (last 12 tries of each, weakest first)</b>'+nsTable(allRows())+'<div class="row" style="margin-top:8px"><button id="weakBtn2">Practice my weakest notes</button><button id="nsClear">Reset</button></div>';
   const w2=$('weakBtn2');if(w2)w2.onclick=()=>$('weakBtn').onclick();const cl=$('nsClear');if(cl)cl.onclick=()=>{if(confirm('Clear all your note scores?')){localStorage.removeItem('pitchglider:notestats');$('myNotesBtn').onclick();$('myNotesBtn').onclick()}}};
